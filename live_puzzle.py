@@ -1,9 +1,4 @@
-"""
-╔══════════════════════════════════════════════════════════╗
-║              LIVE PUZZLE — OpenCV + MediaPipe            ║
-║  Pinch to capture · Drag tiles with pinch gesture        ║
-╚══════════════════════════════════════════════════════════╝
-"""
+
 
 import cv2
 import mediapipe as mp
@@ -13,9 +8,8 @@ import time
 import math
 from collections import deque
 
-# ──────────────────────────────────────────────
 #  CONFIG
-# ──────────────────────────────────────────────
+
 WINDOW_W, WINDOW_H = 1280, 720
 GRID               = 3          # 3×3 puzzle
 PUZZLE_SIZE        = 480        # puzzle board pixel size
@@ -39,9 +33,8 @@ C_PINCH_OFF  = (100, 120, 160)
 C_CELEBRATE  = [(0,215,255),(0,160,255),(255,100,180),(255,200,0),(0,255,160)]
 
 
-# ──────────────────────────────────────────────
 #  UTILITY
-# ──────────────────────────────────────────────
+# 
 def lerp(a, b, t): return a + (b - a) * t
 def clamp(v, lo, hi): return max(lo, min(hi, v))
 def dist2d(p, q): return math.hypot(p[0]-q[0], p[1]-q[1])
@@ -65,9 +58,8 @@ def draw_text_centered(img, text, cx, cy, font_scale, color, thickness=1):
                 cv2.FONT_HERSHEY_DUPLEX, font_scale, color, thickness, cv2.LINE_AA)
 
 
-# ──────────────────────────────────────────────
 #  PUZZLE STATE
-# ──────────────────────────────────────────────
+
 class Puzzle:
     EMPTY = GRID * GRID - 1   # tile index that is "blank"
 
@@ -170,9 +162,7 @@ class Puzzle:
         return None
 
 
-# ──────────────────────────────────────────────
 #  PARTICLES
-# ──────────────────────────────────────────────
 class Particle:
     def __init__(self, x, y, color):
         angle = random.uniform(0, 2*math.pi)
@@ -212,9 +202,7 @@ class ParticleSystem:
             p.draw(img)
 
 
-# ──────────────────────────────────────────────
 #  HAND TRACKER
-# ──────────────────────────────────────────────
 class HandTracker:
     def __init__(self):
         self.mp_hands = mp.solutions.hands
@@ -270,9 +258,7 @@ class HandTracker:
         return frame
 
 
-# ──────────────────────────────────────────────
 #  UI RENDERER
-# ──────────────────────────────────────────────
 class UIRenderer:
     def __init__(self):
         self.fps_buf     = deque(maxlen=30)
@@ -449,9 +435,7 @@ class UIRenderer:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.45, C_ACCENT, 1, cv2.LINE_AA)
 
 
-# ──────────────────────────────────────────────
 #  MAIN APP
-# ──────────────────────────────────────────────
 def run():
     cap = cv2.VideoCapture(0)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH,  1280)
@@ -477,15 +461,7 @@ def run():
     start_time = time.time()
     cel_timer  = 0.0
 
-    print("╔════════════════════════════════════╗")
-    print("║        LIVE PUZZLE — Ready!         ║")
-    print("╠════════════════════════════════════╣")
-    print("║  Pinch to capture the webcam frame  ║")
-    print("║  Then solve the 3×3 sliding puzzle  ║")
-    print("║  Q / ESC  →  quit                  ║")
-    print("║  R        →  reshuffle              ║")
-    print("║  SPACE    →  new capture            ║")
-    print("╚════════════════════════════════════╝")
+    
 
     while True:
         ret, raw_frame = cap.read()
@@ -508,7 +484,7 @@ def run():
         else:
             canvas_pinch = None
 
-        # ── Build canvas ──
+        # Build canvas 
         canvas = np.full((WINDOW_H, WINDOW_W, 3), C_BG, dtype=np.uint8)
 
         # Webcam as right-side wallpaper (dimmed)
@@ -519,9 +495,7 @@ def run():
         fps = ui.tick_fps()
         completion = puzzle.completion() if puzzle else 0.0
 
-        # ────────────────────────────────────
         #  STATE: CAPTURE
-        # ────────────────────────────────────
         if state == "CAPTURE":
             ui.draw_webcam_preview(canvas, frame, 0, 0)
             ui.draw_capture_prompt(canvas, pinch)
@@ -532,9 +506,7 @@ def run():
                 state  = "PLAYING"
                 particles.burst(WINDOW_W//2+60, WINDOW_H//2, 40)
 
-        # ────────────────────────────────────
         #  STATE: PLAYING
-        # ────────────────────────────────────
         elif state in ("PLAYING", "SOLVED"):
             ox, oy = puzzle.board_origin(WINDOW_W, WINDOW_H)
 
